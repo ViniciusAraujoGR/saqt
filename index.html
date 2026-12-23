@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Sterilization Cycle Analyzer</title>
-    <meta name="app-versao" content="github-pages-sync-v8">
+    <meta name="app-versao" content="github-pages-auth-v9">
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -107007,96 +107007,24 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
           .trim()
           .toLowerCase()
           .replace(/[^a-zA-Z0-9_]/g, "_");
-      async function Q6e(e) {
-        var i, s;
-        const t = e.email.trim().toLowerCase();
-        if (!t) return { success: !1, message: "Informe um e-mail válido." };
-        if (!e.name.trim())
-          return { success: !1, message: "Informe o nome completo." };
-        if (!e.password || e.password.length < 4)
-          return {
-            success: !1,
-            message: "A senha deve ter no mínimo 4 caracteres.",
-          };
-        const r = SY(),
-          n = TY(t);
-        if (r[n])
-          return {
-            success: !1,
-            message: "Já existe um usuário cadastrado com este e-mail.",
-          };
-        const a = {
-          id: n,
-          name: e.name.trim(),
-          email: t,
-          role: e.role,
-          cargo:
-            ((i = e.cargo) == null ? void 0 : i.trim()) ||
-            (e.role === "editor"
-              ? "Técnico de Qualificação"
-              : "Visualizador / Cliente"),
-          empresa:
-            ((s = e.empresa) == null ? void 0 : s.trim()) ||
-            "ControlCare / SupportCare",
-          passwordHash: e.password,
-          createdAt: Date.now(),
-          lastLoginAt: Date.now(),
-        };
-        return (
-          (r[n] = a),
-          _Y(r),
-          e1(a),
-          { success: !0, message: "Cadastro realizado com sucesso!", user: a }
-        );
+      // Authentication is managed exclusively by Supabase Auth.
+      function authProfile(user) {
+        const m = user.app_metadata || {};
+        return { id: user.id, name: (user.user_metadata || {}).name || user.email,
+          email: user.email, role: m.role === "editor" ? "editor" : "viewer",
+          cargo: m.role === "editor" ? "Técnico Responsável" : "Visualizador",
+          empresa: "ControlCare / SupportCare" };
       }
-      async function H6e(e, t) {
-        const r = e.trim();
-        if (!r)
-          return {
-            success: !1,
-            message: "Digite seu e-mail ou nome de usuário.",
-          };
-        const n = SY(),
-          a = TY(r),
-          i = n[a];
-        if (i) {
-          if (i.passwordHash && t && i.passwordHash !== t)
-            return { success: !1, message: "Senha incorreta." };
-          const l = { ...i, lastLoginAt: Date.now() };
-          return (
-            (n[a] = l),
-            _Y(n),
-            e1(l),
-            { success: !0, message: "Login efetuado com sucesso!", user: l }
-          );
-        }
-        const s = {
-          id: a,
-          name: r,
-          email: r.includes("@") ? r.toLowerCase() : `${a}@sistema.local`,
-          role: "editor",
-          cargo: "Técnico Responsável",
-          createdAt: Date.now(),
-          lastLoginAt: Date.now(),
-        };
-        return (
-          e1(s),
-          { success: !0, message: "Login efetuado com sucesso!", user: s }
-        );
+      async function H6e(email, password) {
+        if (!window.supaClient || !email.trim() || !password) return {success:false,message:"Informe e-mail e senha."};
+        const {data,error} = await window.supaClient.auth.signInWithPassword({email:email.trim(),password});
+        if (error || !data.user) return {success:false,message:"E-mail ou senha inválidos."};
+        const user=authProfile(data.user); e1(user); return {success:true,user};
       }
-      function z6e(e) {
-        const t = {
-          id: "viewer_" + Math.random().toString(36).substring(2, 8),
-          name: "Visualizador Convidado",
-          email: "viewer@leitura.publica",
-          role: "viewer",
-          cargo: "Consulta Pública",
-          createdAt: Date.now(),
-        };
-        return (e1(t), t);
-      }
+      async function Q6e() { return {success:false,message:"Solicite seu cadastro ao administrador."}; }
       function V6e() {
         e1(null);
+        if (window.supaClient) window.supaClient.auth.signOut().catch(console.error);
       }
       const aO = "qualificacao_termica_editor_profile_v1";
       function t1() {
@@ -107681,32 +107609,6 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
                                     ],
                                   }),
                             }),
-                          }),
-                          v.jsxs("div", {
-                            className:
-                              "pt-3 border-t border-slate-100 text-center",
-                            children: [
-                              v.jsx("p", {
-                                className: "text-[11px] text-slate-500 mb-2",
-                                children:
-                                  "Quer apenas consultar relatórios, curvas e laudos sem editar?",
-                              }),
-                              v.jsxs("button", {
-                                type: "button",
-                                onClick: W,
-                                className:
-                                  "w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-2xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-2",
-                                children: [
-                                  v.jsx(Rb, {
-                                    className: "w-4 h-4 text-slate-500",
-                                  }),
-                                  v.jsx("span", {
-                                    children:
-                                      "Entrar em Modo Somente Leitura (Visitante)",
-                                  }),
-                                ],
-                              }),
-                            ],
                           }),
                         ],
                       }),
@@ -111316,7 +111218,75 @@ Você já possui 13 sensores selecionados. Desmarque um dos canais selecionados 
         FY = document.getElementById("root");
       if (!FY) throw new Error("Could not find root element to mount to");
       const Y6e = Jee.createRoot(FY);
-      Y6e.render(v.jsx(fH.StrictMode, { children: v.jsx(W6e, {}) }));
+      function AuthGate() {
+        const [user,setUser]=Q.useState(null), [ready,setReady]=Q.useState(false);
+        const [email,setEmail]=Q.useState(""), [password,setPassword]=Q.useState("");
+        const [name,setName]=Q.useState(""), [mode,setMode]=Q.useState("login");
+        const [error,setError]=Q.useState(""), [notice,setNotice]=Q.useState(""), [busy,setBusy]=Q.useState(false);
+        Q.useEffect(()=>{
+          let active=true; const sb=window.supaClient;
+          if (!sb) { setError("Supabase indisponível. Verifique a conexão e recarregue."); setReady(true); return; }
+          async function verify() {
+            try {
+              const {data:{session}}=await sb.auth.getSession();
+              if (!session) { if(active){e1(null);setUser(null);} return; }
+              const {data,error}=await sb.auth.getUser();
+              if(error || !data.user) { if(active){e1(null);setUser(null);setError("Sessão inválida. Entre novamente.");} return; }
+              if(active){const u=authProfile(data.user);e1(u);setUser(u);}
+            } catch(e) { if(active){e1(null);setUser(null);setError("Não foi possível validar a sessão. Verifique a conexão.");} }
+            finally {if(active)setReady(true);}
+          }
+          verify();
+          const {data:{subscription}}=sb.auth.onAuthStateChange((event,session)=>{
+            if(event==="SIGNED_OUT" && active){e1(null);setUser(null);}
+            if(event==="SIGNED_IN" && session?.user && active){const u=authProfile(session.user);e1(u);setUser(u);}
+          });
+          return ()=>{active=false;subscription.unsubscribe();};
+        },[]);
+        async function login(e){e.preventDefault();setBusy(true);setError("");setNotice("");
+          try {const result=await H6e(email,password);if(!result.success){setError(result.message);return;}
+            setPassword("");setUser(result.user);
+          } catch(err){setError("Falha na conexão com o Supabase. Tente novamente.");} finally{setBusy(false);}
+        }
+        async function signup(e){e.preventDefault();setBusy(true);setError("");setNotice("");
+          try {
+            const sb=window.supaClient;
+            if(!sb){setError("Supabase indisponível. Verifique a conexão.");return;}
+            if(password.length<8){setError("A senha deve ter pelo menos 8 caracteres.");return;}
+            const {data,error}=await sb.auth.signUp({
+              email:email.trim(),
+              password,
+              options:{data:{name:name.trim() || email.trim(), role:"viewer"}}
+            });
+            if(error){setError(error.message || "Não foi possível criar a conta.");return;}
+            setPassword("");
+            if(data.session && data.user){
+              const u=authProfile(data.user);e1(u);setUser(u);
+            } else {
+              setNotice("Cadastro criado. Verifique seu e-mail para confirmar a conta e depois entre no sistema.");
+              setMode("login");
+            }
+          } catch(err){setError("Falha na conexão com o Supabase. Tente novamente.");}
+          finally{setBusy(false);}
+        }
+        if(!ready) return v.jsx("div",{className:"p-8 text-center",children:"Verificando acesso..."});
+        if(user) return v.jsx(W6e,{});
+        const creating=mode==="signup";
+        return v.jsx("div",{className:"min-h-screen flex items-center justify-center bg-slate-950 p-4",children:
+          v.jsxs("form",{onSubmit:creating?signup:login,className:"bg-white rounded-3xl p-8 w-full max-w-md shadow-xl space-y-4",children:[
+            v.jsx("h1",{className:"text-2xl font-bold",children:creating?"Criar acesso ao sistema":"Acesso ao sistema"}),
+            v.jsx("p",{className:"text-sm text-slate-600",children:creating?"Crie sua conta para acessar o sistema. Novas contas começam com permissão de visualização.":"Entre com seu e-mail e senha cadastrados."}),
+            creating && v.jsxs("label",{className:"block text-sm font-semibold",children:["Nome",v.jsx("input",{type:"text",autoComplete:"name",value:name,onChange:e=>setName(e.target.value),placeholder:"Seu nome",className:"block w-full border rounded-xl p-3 mt-1"})]}),
+            v.jsxs("label",{className:"block text-sm font-semibold",children:["E-mail",v.jsx("input",{type:"email",autoComplete:"username",required:true,value:email,onChange:e=>setEmail(e.target.value),className:"block w-full border rounded-xl p-3 mt-1"})]}),
+            v.jsxs("label",{className:"block text-sm font-semibold",children:["Senha",v.jsx("input",{type:"password",autoComplete:creating?"new-password":"current-password",required:true,minLength:creating?8:1,value:password,onChange:e=>setPassword(e.target.value),className:"block w-full border rounded-xl p-3 mt-1"})]}),
+            creating && v.jsx("p",{className:"text-xs text-slate-500",children:"Use pelo menos 8 caracteres. A conta nova terá acesso de visualização; permissões de editor devem ser concedidas pelo administrador."}),
+            error && v.jsx("p",{role:"alert",className:"text-red-700 text-sm",children:error}),
+            notice && v.jsx("p",{role:"status",className:"text-green-700 text-sm",children:notice}),
+            v.jsx("button",{type:"submit",disabled:busy,className:"w-full bg-slate-900 text-white rounded-xl p-3 font-bold",children:busy?(creating?"Criando conta...":"Entrando..."):(creating?"CRIAR CONTA":"ENTRAR NO SISTEMA")}),
+            v.jsx("button",{type:"button",disabled:busy,onClick:()=>{setMode(creating?"login":"signup");setError("");setNotice("");},className:"w-full border border-slate-300 text-slate-800 rounded-xl p-3 font-semibold",children:creating?"Já tenho uma conta — entrar":"CRIAR LOGIN / NOVA CONTA"})
+          ]})});
+      }
+      Y6e.render(v.jsx(fH.StrictMode, { children: v.jsx(AuthGate, {}) }));
       /*! @license DOMPurify 3.4.17 | (c) Cure53 and other contributors | Released under the Apache license 2.0 and Mozilla Public License 2.0 | github.com/cure53/DOMPurify/blob/3.4.17/LICENSE */ function pM(
         e,
         t,
