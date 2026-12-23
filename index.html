@@ -106971,14 +106971,9 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
           });
         },
         cT = "qualificacao_termica_auth_user_v1";
+      // Acesso de teste sem login; os dados e salvamentos permanecem ativos.
       function uT() {
-        try {
-          const e = localStorage.getItem(cT);
-          if (e) return JSON.parse(e);
-        } catch (e) {
-          console.error("Erro ao ler sessão de usuário:", e);
-        }
-        return null;
+        return {id:"local_editor", name:"Editor local", email:"", role:"editor", cargo:"Técnico Responsável", empresa:"ControlCare / SupportCare"};
       }
       function e1(e) {
         try {
@@ -107904,7 +107899,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
             h = (e == null ? void 0 : e.status) === "finalizado",
             g = Q.useMemo(() => Qw(e), [e]),
             [p, x] = Q.useState(() => uT()),
-            [y, b] = Q.useState(() => !uT()),
+            [y, b] = Q.useState(!1),
             [B, _] = Q.useState(!1),
             [S, N] = Q.useState(null),
             O = h || !B;
@@ -109269,7 +109264,7 @@ Você já possui 13 sensores selecionados. Desmarque um dos canais selecionados 
                 studyId: g,
                 isStudyFinalized: h,
                 currentUser: p,
-                onOpenLoginModal: () => b(!0),
+                onOpenLoginModal: () => {},
                 onReopenStudy: ve,
                 onLockStatusChange: (Ie, Qe) => {
                   (_(Ie), N(Qe));
@@ -110937,19 +110932,6 @@ Você já possui 13 sensores selecionados. Desmarque um dos canais selecionados 
                 activeCompany: A,
                 onSaveStudy: zt,
                 existingFoldersCount: V ? 0 : r.length,
-              }),
-              v.jsx(X6e, {
-                isOpen: y,
-                onClose: p ? () => b(!1) : void 0,
-                onLoginSuccess: (Ie) => {
-                  (x(Ie),
-                    b(!1),
-                    ce({
-                      message: `Bem-vindo(a), ${Ie.name}! Modo: ${Ie.role === "editor" ? "Editor Técnico" : "Visualizador (Somente Leitura)"}`,
-                      type: "info",
-                    }),
-                    setTimeout(() => ce(null), 4e3));
-                },
               }),
               v.jsx(j6e, {
                 isOpen: W,
