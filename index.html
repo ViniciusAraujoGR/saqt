@@ -144,6 +144,7 @@
         // O ponteiro em estudos.caminho só muda se a versão lida ainda for a atual.
         var versions = Object.create(null);
         var saving = Object.create(null);
+        window.__v8RestoreBase = function(id, value) { if(value) versions[id]=value; else delete versions[id]; };
         function syncNotice(message, bad) {
           var el = document.getElementById("supa-sync-notice");
           if (!el) {
@@ -371,7 +372,7 @@
           return true;
         };
       })();
-        window.__v8RestoreBase = function(id, value) { if(value) versions[id]=value; else delete versions[id]; };
+
 
       // Durable, per-study outbox. IndexedDB survives refresh and browser restarts.
       (function(){
